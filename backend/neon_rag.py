@@ -4,7 +4,9 @@ Token-hash embeddings are a transparent lexical demo, not a pretrained semantic 
 from datetime import datetime
 from hashlib import sha256
 from math import sqrt
-import os
+import os,json,subprocess
+from pathlib import Path
+from urllib.parse import urlsplit
 from .rag import tokens, demo_context
 
 DIM = 64
@@ -32,7 +34,19 @@ def retrieve_neon(query, as_of, *, dsn=None, k=3):
         return {"status": "NOT_CONFIGURED", "evidence": []}
     if not any(embedding(query)):
         return {"status": "EMPTY_QUERY", "evidence": []}
+    transport=os.getenv("AGENTIC_NEON_TRANSPORT","tcp")
     try:
+        parsed=urlsplit(dsn)
+        if parsed.path!="/agentic_trading" or not parsed.hostname or not parsed.hostname.endswith(".neon.tech"):
+            return {"status":"WRONG_DATABASE","evidence":[]}
+        if transport=="http":
+            process=subprocess.run(["node",str(Path(__file__).parent/"neon_http"/"read.mjs")],
+              input=json.dumps({"vector":literal(embedding(query)),"asOf":cutoff.isoformat(),"k":min(max(1,k),10)}),text=True,
+              capture_output=True,timeout=12,check=True,env={**{key:os.environ[key] for key in ('PATH','NODE_EXTRA_CA_CERTS','SSL_CERT_FILE','SSL_CERT_DIR','NODE_USE_ENV_PROXY','HTTPS_PROXY','HTTP_PROXY','ALL_PROXY','NO_PROXY','https_proxy','http_proxy','all_proxy','no_proxy') if key in os.environ},"AGENTIC_NEON_DATABASE_URL":dsn})
+            rows=json.loads(process.stdout)
+            return {"status":"ACTIVE_SYNTHETIC_PGVECTOR_HTTP","evidence":[{"evidence_id":r["evidence_id"],"source":r["source"],"observed_at":r["observed_at"],"text":r["body"],"relevance_score":round(float(r["similarity"]),6)} for r in rows]}
+        if transport!="tcp":
+            return {"status":"UNSUPPORTED_TRANSPORT","evidence":[]}
         import psycopg
         from psycopg.rows import dict_row
         vec = literal(embedding(query))

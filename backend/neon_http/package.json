@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "name": "agentic-neon-http",
+  "private": true
+}
