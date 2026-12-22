@@ -1,0 +1,23 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - paper_data:/app/data
+    restart: unless-stopped
+  ui:
+    build:
+      context: ./ui
+      args:
+        NEXT_PUBLIC_LOCAL_API: http://localhost:8000
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  paper_data:

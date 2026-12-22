@@ -1,0 +1,32 @@
+"""Check the built UI artifact and its static routes/asset references over HTTP."""
+import threading, urllib.request, json, functools
+from pathlib import Path
+from html.parser import HTMLParser
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from backend.demo import make_case
+from backend.engine import replay
+ROOT=Path(__file__).resolve().parents[1]
+class Parser(HTMLParser):
+    def __init__(self): super().__init__(); self.assets=[]
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=="script" and a.get("src","").startswith("/"):self.assets.append(a["src"])
+        if tag=="link" and a.get("href","").startswith("/"):self.assets.append(a["href"])
+handler=functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT/"ui/out"))
+with ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
+    thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+    op=urllib.request.build_opener(urllib.request.ProxyHandler({}));base="http://127.0.0.1:"+str(server.server_port)
+    with op.open(base+"/") as r: html=r.read().decode();assert r.status==200
+    assert "Agentic Trading" in html and "PAPER ONLY" in html and "Agent activity" in html
+    parser=Parser();parser.feed(html)
+    for path in set(parser.assets):
+        with op.open(base+path) as r:assert r.status==200 and r.read()
+    with op.open(base+"/demo.json") as r: data=json.load(r)
+    for key,value in data.items():assert value==replay(make_case(key),source=f"Synthetic engineering fixture: {key} (not historical market data)")
+    from backend.portfolio import portfolio_replay
+    with op.open(base+"/portfolio.json") as r:port=json.load(r)
+    assert port==portfolio_replay([make_case(k) for k in ("trend","choppy","unaffordable")],source="Synthetic parallel engineering fixture — not market history")
+    assert port["max_simultaneous_positions"]==2 and sum(port["allocations"])==5000
+    assert data["unaffordable"]["rejected"]==70 and data["unaffordable"]["trades"]==0
+    print(f"PASS: root, {len(set(parser.assets))} referenced assets, 3 matching backend-generated synthetic replay datasets plus parallel portfolio.")
+    server.shutdown();thread.join()

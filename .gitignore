@@ -1,0 +1,11 @@
+.env
+.env.*
+*.db
+*.db-*
+__pycache__/
+*.py[cod]
+node_modules/
+.next/
+out/
+*.zip
+*.log

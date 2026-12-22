@@ -1,0 +1,11 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY backend/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && useradd -r -u 10001 paper
+COPY backend /app/backend
+RUN mkdir -p /app/data && chown -R paper /app/data
+USER paper
+ENV PAPER_DB=/app/data/paper.db PYTHONUNBUFFERED=1
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"
+CMD ["uvicorn","backend.api:app","--host","0.0.0.0","--port","8000"]

@@ -1,0 +1,1 @@
+PASS: DAG ordering, 4 reviews, paper-only constraints, test coverage checklist.

@@ -1,0 +1,12 @@
+127.0.0.1 - - [23/Dec/2026 00:44:37] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/2wrh85mvenpqx.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/0cz1d0mv5g_q7.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/turbopack-2lihmh2pdnr2x.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/2_sxd3t68pduu.css HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/0uyl-6artxdov.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/1w998bag4a2ul.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/2_08e8p_-rv3l.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /_next/static/chunks/12zzghlqdi8c5.js HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /demo.json HTTP/1.1" 200 -
+127.0.0.1 - - [23/Dec/2026 00:44:38] "GET /portfolio.json HTTP/1.1" 200 -
+PASS: root, 8 referenced assets, 3 matching backend-generated synthetic replay datasets plus parallel portfolio.
