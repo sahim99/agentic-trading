@@ -9,8 +9,11 @@
 
 ## Open release gates
 - Docker runtime unavailable on the cloud host; Docker-specific tests not run. Compose, Dockerfiles and pinned dependency list included.
-- Automatic browser visual/interaction verification remains blocked by unavailable Chromium executable and download restrictions. Production build/API smoke are not a substitute.
+- Desktop cloud browser subsequently became available: public dashboard rendered, playback advanced through real stored fixture observations (76/76), visible positions, charts, agent evidence and research coverage changed, parallel replay advanced from ₹5,000 flat to an open 25-quantity paper position with a recorded unaffordable-lot risk rejection, and screenshot confirmed orbital UI. Mobile interactive viewport and local browser-to-backend test remain pending; private UI production build and backend HTTP SSE passed independently.
 - No licensed actual market dataset, live market-feed API, broker or real orders. Data licensing, real OHLCV news/chain and live forward paper need separate validation.
 - Kronos/FinBERT weights not loaded. Torch CPU dependency installation exceeded the bounded time limit. No actual Groq API call: separate trading key/opt-in not configured. The provider is shadow-only, with typed outputs and time budget.
 - The Neon store is an isolated synthetic methodology fixture, with deterministic token-hash vectors (not neural semantic embeddings); production corpus ingestion / embedding model, point-in-time provenance, cost and accuracy benchmarks remain release gates.
 - The real results of the independent baseline on synthetic fixtures are negative overall: trend/reversal -₹141, choppy -₹249.09, unaffordable ₹0 (no fills), parallel ₹5,000 fixed allocation -₹283.05 with two simultaneous positions. No demonstrated profitable edge. Must compare baseline vs RAG/model on unseen licensed data, including all trades, no cherry-picking, fees, slippage, drawdown and no-trade cases.
+
+## Deployed evidence
+Vercel public root and research JSON returned successfully; the 48-record research fixture matched source byte-for-byte. In the synthetic trend case, four closed winners each net ₹34.61 (25 quantity, entry 13.15, exit 14.59) were offset by four losses of ₹69.86 each; net -₹141.00, win rate 50%, profit factor 0.50. This is not a profitable aggregate strategy.
