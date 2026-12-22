@@ -44,3 +44,28 @@ def portfolio(req:PortfolioRequest):
     except ValueError as ex:raise HTTPException(422,str(ex))
     with db() as con:con.execute("INSERT OR IGNORE INTO runs VALUES (?,?)",(result["id"],json.dumps(result)))
     return result
+from .research import ResearchRequest,research
+@app.post("/research")
+def research_endpoint(req:ResearchRequest):
+    try:return research(req.csv,req.observation,req.enable_provider)
+    except ValueError as ex:raise HTTPException(422,str(ex))
+
+from fastapi.responses import StreamingResponse
+from fastapi import Query
+import asyncio
+@app.get("/runs/{run_id}/stream")
+def stream_replay(run_id:str,interval_ms:int=Query(default=150,ge=20,le=1500)):
+    run=get_run(run_id)
+    rows=run.get("curve") or run.get("timeline")
+    if not rows:raise HTTPException(422,"Invalid paper run")
+    async def generate():
+        for index,row in enumerate(rows):
+            payload={"run_id":run_id,"mode":"PAPER_REPLAY_STREAM","index":index,"total":len(rows),"snapshot":row}
+            if "curve" in run:
+                payload["events"]=[x for x in run["events"] if x["index"]==index]
+                payload["fills"]=[x for x in run["fills"] if x["index"]==index]
+            else:payload["lanes"]=[{"symbol":r["symbol"],"events":[x for x in r["events"] if x["index"]==index],"fills":[x for x in r["fills"] if x["index"]==index]} for r in run["runs"]]
+            yield "event: snapshot\ndata: "+json.dumps(payload,separators=(",",":"))+"\n\n"
+            await asyncio.sleep(interval_ms/1000)
+        yield "event: complete\ndata: "+json.dumps({"run_id":run_id,"mode":"PAPER_REPLAY_STREAM"})+"\n\n"
+    return StreamingResponse(generate(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})

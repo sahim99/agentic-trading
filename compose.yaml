@@ -5,6 +5,10 @@ services:
       dockerfile: backend/Dockerfile
     ports:
       - "127.0.0.1:8000:8000"
+    environment:
+      AGENTIC_NEON_DATABASE_URL: ${AGENTIC_NEON_DATABASE_URL:-}
+      AGENTIC_GROQ_API_KEY: ${AGENTIC_GROQ_API_KEY:-}
+      AGENTIC_LLM_DATA_OPT_IN: ${AGENTIC_LLM_DATA_OPT_IN:-0}
     volumes:
       - paper_data:/app/data
     restart: unless-stopped

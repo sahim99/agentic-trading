@@ -40,3 +40,12 @@ The same input and assumptions produce the same report ID; finished files are wr
 
 ### Parallel paper portfolio
 Use the parallel dashboard section to inspect the synthetic concurrent positions and event lanes. The local UI can import 2–6 distinct aligned contract CSVs. Fixed capital sleeves run independently in parallel, aggregate into one virtual budget; there is no dynamic cross-margin or global portfolio stop. No live orders are executed.
+
+## Research lab v2 (paper-only)
+The backend calculates TA-Lib quote-series RSI/EMA when installed and runs parallel research specialists through LangGraph (deterministic fallback available). It has a point-in-time RAG context, an optional Neon PostgreSQL/pgvector methodology store and an optional schema-validated Groq shadow reviewer. No provider influences the independent simulated execution engine. No market feed, broker execution, trained predictive model or calibrated probability is active.
+
+Run backend locally with `pip install -r backend/requirements.txt -r backend/requirements-research.txt` and `uvicorn backend.api:app --host 127.0.0.1 --port 8000`. For a private frontend, build with `NEXT_PUBLIC_LOCAL_API=http://localhost:8000` (or use Docker Compose); the public Vercel export stays synthetic and has no private backend URL. Import a CSV, start **Backend replay**, then choose **Analyze selected snapshot** in Research Lab. The SSE transport streams actual stored paper events and snapshots, not live quotes.
+
+Optional Neon: use an isolated database named `agentic_trading`, apply `backend/migrations/001_research_vectors.sql`, and provision a read-only role with SELECT on `research_documents`. Set `AGENTIC_NEON_DATABASE_URL` locally (never commit it). The cloud demo corpus contains original synthetic methodology notes and uses transparent token-hash vectors, not pretrained semantic embeddings or market history. No uploaded CSV is stored there; the backend falls back locally if the database is disconnected. For a locally issued secret file, run `docker compose --env-file .env.neon.local up --build`. An optional separate Groq key and `AGENTIC_LLM_DATA_OPT_IN=1` enable a shadow review only when the API request explicitly sets `enable_provider:true`; free quota and provider policy must be checked independently.
+
+See [Research lab verification](docs/RESEARCH_LAB_VERIFICATION.md) for tested behavior and still-blocked release gates.

@@ -1,3 +1,7 @@
+# Archived first MVP verification
+
+This is the historical first local report. For the latest verified research, Neon, GitHub and deployment status see [Research lab verification](RESEARCH_LAB_VERIFICATION.md). Historical blockers in the table below were not all current as of December 23.
+
 # Local verification report
 **Status:** working API-free offline paper research baseline and production Next.js static export. No broker connection, no live Vercel URL, no actual market performance claim.
 
