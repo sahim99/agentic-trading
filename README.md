@@ -1,0 +1,42 @@
+# Agentic Trading
+A paper-only, API-free research workspace for replaying transactional quote CSVs. It is a deterministic technical/liquidity/risk multi-agent baseline, **not a trained predictive model**, not financial advice, and not a live auto-trading system. No broker credentials or order network endpoints. The demo quotes are synthetic engineering fixtures, not historical market results.
+
+![Architecture](docs/architecture.svg)
+
+## Run locally using Docker Compose (container test pending)
+```sh
+docker compose up --build
+```
+Open http://localhost:3000, use the provided synthetic scenarios or upload a CSV. Backend http://localhost:8000/health. Persisted run data stays in a Docker volume. Local ports are bound to loopback. For a private cloud VM use the same Docker Compose manifest; connect through a VPN/SSH tunnel or a separately authenticated TLS proxy, never expose this unauthenticated API publicly. Export/restore the persistent volume for migration. Docker Compose is portable across compatible AWS/VM/local environments; hosting cost and runtime depend on provider.
+
+## Without Docker
+From project root (Python 3.12 and Node 24 tested):
+```sh
+python -m venv .venv
+# activate it; then:
+pip install -r backend/requirements.txt
+python -m backend.demo
+python -m unittest discover -s tests
+uvicorn backend.api:app --host 127.0.0.1 --port 8000
+# separate shell, from ui:
+npm install
+NEXT_PUBLIC_LOCAL_API=http://localhost:8000 npm run dev
+```
+PowerShell: run `$env:NEXT_PUBLIC_LOCAL_API="http://localhost:8000"` before `npm run dev`.
+Public Vercel personal demo: Root Directory = `ui`, Next.js build output `out`, leave NEXT_PUBLIC_LOCAL_API **unset**. Only synthetic reports are included. No real credentials/data go to Vercel. Local upload is enabled only in the local build.
+
+## Data
+CSV requires timestamp (ISO 8601 with timezone), symbol, bid, ask, close, lot_size, expiry. One instrument, lot and expiry per run; quotes strictly ordered. Sample CSVs in data/ are synthetic. The simulator uses configurable **assumed** fees (default 20 bps per side), whole-lot fill at displayed ask/bid of next observation, no leverage or short selling, drawdown/spread/cash limits, and deterministic event evidence. It does not have depth/partial-fill modeling, tax calculator or licensed historical chain datasets; actual market accuracy is unverified. User-supplied data provenance is not verified by this software.
+
+## Plan and tests
+See [implementation plan](docs/IMPLEMENTATION_PLAN.md) including four review passes and layer ratings, [pre-implementation checks](docs/PRE_IMPLEMENTATION_CHECKS.txt) and [test results](docs/TEST_RESULTS.md). An external deployment is not assumed simply because a local build works.
+
+### Daily offline batches
+No live feed is included. If properly sourced quote CSVs are delivered daily, schedule the replay command with Windows Task Scheduler or cron:
+```sh
+python -m backend.replay_cli data --out data/replays
+```
+The same input and assumptions produce the same report ID; finished files are written atomically and not duplicated. Schedule this only for the paper dataset inbox, never a broker order workflow.
+
+### Parallel paper portfolio
+Use the parallel dashboard section to inspect the synthetic concurrent positions and event lanes. The local UI can import 2–6 distinct aligned contract CSVs. Fixed capital sleeves run independently in parallel, aggregate into one virtual budget; there is no dynamic cross-margin or global portfolio stop. No live orders are executed.
