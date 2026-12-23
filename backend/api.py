@@ -69,3 +69,15 @@ def stream_replay(run_id:str,interval_ms:int=Query(default=150,ge=20,le=1500)):
             await asyncio.sleep(interval_ms/1000)
         yield "event: complete\ndata: "+json.dumps({"run_id":run_id,"mode":"PAPER_REPLAY_STREAM"})+"\n\n"
     return StreamingResponse(generate(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
+
+# Private read-only market research; intentionally not part of public replay.
+from fastapi import Header, Response
+from .market_data import MarketRequest, MarketError, authorize_local, fetch_quote, market_research
+@app.post("/market/research")
+def market_research_endpoint(req:MarketRequest, response:Response, x_local_market_token:str|None=Header(default=None)):
+    response.headers["Cache-Control"]="no-store"
+    response.headers["Pragma"]="no-cache"
+    try:authorize_local(x_local_market_token)
+    except PermissionError as ex:raise HTTPException(403,str(ex))
+    try:return market_research(fetch_quote(req.provider,req.instrument),req.enable_local_llm)
+    except MarketError as ex:raise HTTPException(422,str(ex))

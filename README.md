@@ -51,3 +51,6 @@ Optional Neon: use an isolated database named `agentic_trading`, apply `backend/
 See [Research lab verification](docs/RESEARCH_LAB_VERIFICATION.md) for tested behavior and still-blocked release gates.
 
 **Neon HTTP transport**: On networks without Postgres TCP access, use the official Neon JS driver via the bounded local Python bridge. Run `cd backend/neon_http && npm ci`, set `AGENTIC_NEON_TRANSPORT=http` and the separate read-only DSN. Dockerfile includes the pinned driver. The bridge issues only a fixed parameterized SELECT against the synthetic evidence corpus. [Official Neon serverless driver](https://neon.com/docs/serverless/serverless-driver).
+
+## Private live-quote research (not a live trading engine)
+[Provider evaluation and local research setup](docs/MARKET_DATA_PROVIDER.md) covers Nubra, Upstox Analytics Token and Coinbase spot public quote smoke. The opt-in local-only `/market/research` endpoint is protected by a separate local token and returns source, timestamps and freshness. Public Vercel remains synthetic; provider data never goes to remote LLMs or Neon. A real offline llama.cpp/Qwen local reviewer was smoke-tested; Ollama is an optional shadow-only alternative requiring a separately verified local model. No Indian-market credentials or live fills are assumed.
