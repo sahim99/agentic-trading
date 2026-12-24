@@ -54,3 +54,7 @@ See [Research lab verification](docs/RESEARCH_LAB_VERIFICATION.md) for tested be
 
 ## Private live-quote research (not a live trading engine)
 [Provider evaluation and local research setup](docs/MARKET_DATA_PROVIDER.md) covers Nubra, Upstox Analytics Token and Coinbase spot public quote smoke. The opt-in local-only `/market/research` endpoint is protected by a separate local token and returns source, timestamps and freshness. Public Vercel remains synthetic; provider data never goes to remote LLMs or Neon. A real offline llama.cpp/Qwen local reviewer was smoke-tested; Ollama is an optional shadow-only alternative requiring a separately verified local model. No Indian-market credentials or live fills are assumed.
+
+### Market Intelligence workspace
+
+Open /intelligence in the Next.js app (linked from the paper terminal). The synthetic market atlas groups 24 symbols by sector; one shared replay clock drives a candidate shortlist, sector charts, OHLC/VWAP and volume, and six-specialist Jarvis-inspired evidence graph. The static export uses a compressed deterministic Python fixture; private local builds read the same data through GET /intelligence/demo. Generate the fixture with python -m backend.intelligence. No live market credentials, model call, or order execution are enabled. This screen is research-only; the existing paper portfolio remains a separate workspace. See [hybrid UI plan](docs/MARKET_INTELLIGENCE_HYBRID_PLAN.md).

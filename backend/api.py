@@ -81,3 +81,10 @@ def market_research_endpoint(req:MarketRequest, response:Response, x_local_marke
     except PermissionError as ex:raise HTTPException(403,str(ex))
     try:return market_research(fetch_quote(req.provider,req.instrument),req.enable_local_llm)
     except MarketError as ex:raise HTTPException(422,str(ex))
+
+# Synthetic research dashboard only: deterministic calculations with no provider,
+# model, credentials, persistence, or execution side effects.
+from .intelligence import intelligence_demo
+@app.get("/intelligence/demo")
+def intelligence_demo_endpoint():
+    return intelligence_demo()
