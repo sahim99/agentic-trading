@@ -32,6 +32,13 @@ with sync_playwright() as p:
   page.locator(".dash-metric").first.wait_for()
   page.locator(".dash-orbit .mi-orbit-svg").wait_for()
   assert page.locator(".dash-metric").count()==6
+  trade_card=page.locator(".dash-metric").filter(has_text="Total trades")
+  assert trade_card.locator("strong").inner_text()=="8"
+  assert "0 open · 8 closed" in trade_card.inner_text()
+  page.get_by_label("Replay position").fill("28")
+  assert trade_card.locator("strong").inner_text()=="3"
+  assert "1 open · 2 closed" in trade_card.inner_text()
+  page.get_by_label("Replay position").fill("75")
   assert page.locator(".dash-metric").first.inner_text().find("₹4,859.00")>=0
   assert page.evaluate("window.__speechStarts===0 && window.__spoken.length===0")
   assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth+2")
