@@ -1,0 +1,6 @@
+# Workspace pages verification (24 December 2026)
+- Production Next.js static export: all 12 workspace routes built (plus framework not-found).
+- HTTP smoke: root and all 11 additional workspace routes returned 200; nine referenced assets and three backend-generated synthetic paper scenarios plus parallel portfolio match.
+- Backend regression: 52/52 tests pass using unittest discovery.
+- Chromium desktop 1440×1000 and mobile 390×844: verified market flow (24 actual trajectories), next/seek/play/pause, keyboard trace selection, sector filter, instrument selection, chart prefix, Jarvis evidence, dedicated routes, no horizontal document overflow or page errors. Paper overview, positions, performance, agents, ledger, research and methodology are distinct; paper observation persists in the paper layout. Market selection and clock persist across market pages. Direct routes and legacy hash redirects pass. Orbit and graph animation only during replay; reduced-motion mode tested. Separate legacy paper smoke passes 1440×900 and 390×844, including unaffordable scenario rejection and no fills.
+- Public dataset remains synthetic, no live feed or LLM active in this view. No changes to decision/risk/execution backend. No Docker-container run performed in this pass.

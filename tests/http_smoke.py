@@ -17,7 +17,9 @@ with ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     op=urllib.request.build_opener(urllib.request.ProxyHandler({}));base="http://127.0.0.1:"+str(server.server_port)
     with op.open(base+"/") as r: html=r.read().decode();assert r.status==200
-    assert "Agentic Trading" in html and "PAPER ONLY" in html and "Agent activity" in html
+    assert "Paper overview" in html and "PAPER ONLY" in html
+    for route in ["intelligence","intelligence/scanner","intelligence/agents","intelligence/workbench","intelligence/evidence","paper/agents","paper/positions","paper/performance","paper/ledger","paper/research","paper/methodology"]:
+        with op.open(base+"/"+route+"/") as r: assert r.status==200 and r.read()
     parser=Parser();parser.feed(html)
     for path in set(parser.assets):
         with op.open(base+path) as r:assert r.status==200 and r.read()

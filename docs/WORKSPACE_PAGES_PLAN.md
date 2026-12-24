@@ -1,0 +1,8 @@
+# Dedicated research workspace and market movement visualization
+## Scope
+Make the market flow a distinct full-width visual: sector filters, timestamped per-symbol price movement trajectories, final advancing/declining ladder with clearly labeled scan results and selected chart drill-down. All values derive from the current synthetic frame prefix. Separate scanner, orchestration, chart, evidence, paper overview, paper orchestration, positions, performance, ledger, research and methodology routes. Preserve both replay states while navigating within the respective layouts. Existing execution and provider code unchanged.
+## Four review passes
+1. Routing: actual navigable routes and direct static-export URLs, shared persistent client layout for each replay, no anchor-only stacked overview. Common navigation on all pages and scrollable mobile navigation.
+2. Data: trajectories use only completed frame prefixes and actual session-open percentage changes. Colors classify direction at selected frame, not institutional flow, volume, or prediction. Rank remains heuristic, no live data or trade authorization; no future candle exposure.
+3. UX: readable labeled time/percent axes, selected stock highlight, separate ranked list and sector controls, dedicated large Jarvis visualization, click/keyboard accessible selections, compact overview. Mobile no forced desktop width; no animation in reduced-motion.
+4. QA: production static export, direct route HTTP tests, desktop/mobile browser navigation, replay continuity, filter/drilldown, scenario state, motion and non-overflow; existing backend regression. Report any unavailable test explicitly.

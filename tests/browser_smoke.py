@@ -4,7 +4,7 @@ Start ui/out at localhost:3000 before running.
 from playwright.sync_api import sync_playwright
 import os
 with sync_playwright() as p:
-    b=p.chromium.launch()
+    b=p.chromium.launch(**({"executable_path":os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}))
     for width,height in [(1440,900),(390,844)]:
         page=b.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
         errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -12,9 +12,12 @@ with sync_playwright() as p:
         page.get_by_role('heading',name='DEMO-TREND').wait_for()
         page.get_by_label('Scenario').select_option('unaffordable')
         page.get_by_role('heading',name='DEMO-UNAFFORDABLE').wait_for()
-        assert page.get_by_text('70',exact=True).count()>0
+        page.get_by_role('navigation',name='Workspace pages').get_by_role('link',name='Performance',exact=True).click()
+        page.get_by_text('70',exact=True).first.wait_for()
+        page.get_by_role('navigation',name='Workspace pages').get_by_role('link',name='Paper agents',exact=True).click()
         page.get_by_role('button',name='Risk gate',exact=True).first.click()
         assert page.get_by_role('heading',name='Risk gate').count()>0
+        page.get_by_role('navigation',name='Workspace pages').get_by_role('link',name='Paper ledger',exact=True).click()
         page.get_by_role('button',name='fills',exact=True).click()
         assert page.get_by_text('No fills; abstention is valid.').is_visible()
         page.get_by_label('Replay position').fill('0')
