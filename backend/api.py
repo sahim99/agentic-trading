@@ -88,3 +88,21 @@ from .intelligence import intelligence_demo
 @app.get("/intelligence/demo")
 def intelligence_demo_endpoint():
     return intelligence_demo()
+
+# Read-only synthetic flow research; no broker/feed/model execution authority.
+from .orderflow import orderflow_demo
+@app.get("/orderflow/demo")
+def orderflow_demo_endpoint():
+    return orderflow_demo()
+
+# Local authorization uses the same fail-closed private market gate, without
+# accessing any remote providers or persisting imported tape data.
+from .orderflow import RecordedFlowRequest, recorded_research
+@app.post("/orderflow/research")
+def orderflow_research_endpoint(req:RecordedFlowRequest, response:Response, x_local_market_token:str|None=Header(default=None)):
+    response.headers["Cache-Control"]="no-store"
+    response.headers["Pragma"]="no-cache"
+    try: authorize_local(x_local_market_token)
+    except PermissionError as ex: raise HTTPException(403,str(ex))
+    try: return recorded_research(req)
+    except ValueError as ex: raise HTTPException(422,str(ex))

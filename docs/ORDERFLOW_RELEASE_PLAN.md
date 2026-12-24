@@ -1,0 +1,23 @@
+# Order-flow research integration and terminal release
+User-approved 24 December 2026. Base commit: `833ff00c83dfe157124e9c3b36ec8328ed11898b`.
+
+## Scope and boundary
+Build an original professional order-flow terminal, inspired by the two provided video excerpts, with a deterministic order-flow research specialist, five directional evidence checks (session VWAP, traded-volume POC, active buy share, cumulative signed volume, resting-book imbalance), confirmed candle-based zones and lifecycle, price-level volume profiles and alert outcome research. No real-money execution, no credentials, no calls to a broker on the public frontend, no live/profitability claim. Current paper execution and its separate wallets remain intact. All market and flow inputs used in the public demo are explicit synthetic engineering fixtures, not real NSE data. No 218-stock or exchange-feed coverage claim before authorization and testing.
+
+## Upstream review and licence
+The referenced repository is https://github.com/rohitprasad-code/tredye-noti at `c3c9d1761c91f46cc257eee7a0b83a12e9bbd4e3`. Its README describes MIT, but the tracked LICENSE file at this revision is empty and source comments describe exact ports of a third-party site bundle. Do not vendor, copy or execute the upstream implementation; independently implement general published quantitative concepts and original visuals, attributing the README/ranking/backtest discussion. Do not scrape Tredye or OrderBlock or reuse any provider credentials. The documented block-only backtest does not establish after-cost edge or validate its combined flow strategy.
+
+## Implementation and acceptance checks
+1. Backend: validated completed event/bar prefix, five directional signals (some share the same trade-volume inputs, so votes are correlated), missing-data abstention and no invented observed values. Distinguish trade aggressor interpretation from resting orders. Provide first-party synthetic fixture, typed evidence, order-block state, price profile and forward alert observations as null until matured. Keep risk gate, paper wallet and order placement isolated.
+2. Frontend: original responsive market flow terminal, sector/lane visualization, selected symbol details, candle and volume profile charts, transparent signal readings and alert outcome report. Explicit replay status, timestamps, source and uncertainty; maintain existing routes and keyboard/touch navigation.
+3. Test numerical invariants on deterministic synthetic data, prefix invariance, malformed/missing data, zone confirmation/mitigation, prices and volume reconciliation, outcome horizons and no order path. Test current wallet count/P&L regressions; static Next build, HTTP route and desktop/mobile interaction. Verify data sent to static UI matches API export.
+4. GitHub atomic update against base commit, verify exact changed source; watch Vercel deployment status and verify public route/bundle. Do not label tests as passed without results.
+
+## Four review passes before integrating
+- Architecture: separate market research vs paper execution; data schema with version/source/mode and no provider secrets. Read-only specialist evidence, no numerical rank -> order conversion; UI uses same serialized evidence.
+- Research validity: signals based on completed prefix only; classify unknown/uncertain inputs explicitly. Zone cannot exist before confirmation. Define alert timing, directional returns, censor immature horizons; do not use outcome labels as model confidence or generate an empirical profit claim from synthetic observations.
+- Failure/security/licencing: public data explicitly synthetic; no scraping, no source copying under ambiguous licence, no native provider authorization bypass. API route is bounded, no writes to portfolios, no trade endpoints. Retain existing private live-provider connection boundaries and fail closed on missing contract/lot/depth/cost data.
+- UX/deployment: responsive layout, green/red supported by text labels, source badges visible, responsive plot and accessible controls. Use professional legible data density rather than cosmetic noise. Keep old routes and separately labelled paper research intact. Pin and record fixture generation and tests; independent code review before deploy.
+
+## Remaining live-data release gate
+Authorize a private market data provider (such as read-only Upstox Analytics Token), ensure market-data licensing permits intended usage, validate instrument master and contract metadata, quote and trade timestamps, order-book completeness, aggressor classification, missing/late events, reconnect recovery, realistic costs and forward-paper evidence. Only then consider changing data mode. No guarantee of profitability.

@@ -3,7 +3,7 @@ import Link from "next/link";
 import {usePathname,useRouter} from "next/navigation";
 import {useEffect,useRef} from "react";
 export const marketPages=[
- ["/intelligence","◈","Market flow"],["/intelligence/scanner","▤","Stock scanner"],["/intelligence/agents","⌘","Jarvis agents"],["/intelligence/workbench","▥","Chart workbench"],["/intelligence/evidence","◎","Evidence & risk"]
+ ["/intelligence","◈","Market flow"],["/intelligence/orderflow","≋","Order flow lab"],["/intelligence/scanner","▤","Stock scanner"],["/intelligence/agents","⌘","Jarvis agents"],["/intelligence/workbench","▥","Chart workbench"],["/intelligence/evidence","◎","Evidence & risk"]
 ];
 export const paperPages=[
  ["/","◷","Dashboard"],["/paper/agents","⌘","Paper agents"],["/paper/positions","⇄","Parallel positions"],["/paper/performance","▧","Performance"],["/paper/ledger","≡","Paper ledger"],["/paper/research","✧","Research lab"],["/paper/methodology","◉","Methodology"]
