@@ -4,6 +4,7 @@ import "../app/intelligence/intelligence.css";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import WorkspaceNav from "./workspace-nav";
+import {loadFixture} from "./market-fixture";
 
 const API=process.env.NEXT_PUBLIC_LOCAL_API||"";
 const STAGES=["Scanner","Sector","Liquidity","Chart","Research","Risk"];
@@ -13,29 +14,18 @@ const currency=v=>new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"
 const pct=v=>`${v>0?"+":""}${v.toFixed(2)}%`;
 const tf=v=>new Intl.DateTimeFormat("en-IN",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(v));
 const tone=v=>v>0?"gain":v<0?"loss":"flat";
-async function loadFixture(){
-  const r=await fetch(API?API+"/intelligence/demo":"/intelligence.json.gz");
-  if(!r.ok)throw new Error("Market replay data is unavailable");
-  const bytes=await r.arrayBuffer();
-  let string;
-  if(new Uint8Array(bytes)[0]===0x1f&&new Uint8Array(bytes)[1]===0x8b){
-    if(typeof DecompressionStream!=="function")throw Error("This browser cannot unpack the offline dataset. Use the local backend with a modern browser.");
-    string=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-  }else string=new TextDecoder().decode(bytes);
-  const data=JSON.parse(string);
-  if(data.schema!==1||data.mode!=="SYNTHETIC_MARKET_REPLAY"||data.live_feed||data.broker_orders||!data.frames?.length)throw Error("Unexpected replay dataset");
-  return data;
-}
 function Card({label,title,extra,children,className=""}){
  return <section className={"mi-panel "+className}><div className="mi-panel-head"><div>{label&&<div className="mi-kicker">{label}</div>}<h2>{title}</h2></div>{extra}</div>{children}</section>;
 }
-function Orbit({candidate,active,setActive,playing,index}){
+export function Orbit({candidate,active,setActive,playing,index,variant}){
+ const immersive=variant==="dashboard";
+ const icons=["M-5 -1a6 6 0 1 1 9 4l4 4","M-8 -3 0 -8 8 -3 0 2z M-8 1 0 6 8 1 M-8 5 0 10 8 5","M0 -9 Q8 1 5 6 Q0 12 -5 6 Q-8 1 0 -9Z","M-6 -8v17 M-9 -4h6v9h-6z M2 -10v17 M-1 -6h6v10h-6z","M-7 -9h14v18h-14z M-4 -4h8 M-4 0h8 M-4 4h5","M0 -9 8 -6v6q0 6-8 10q-8-4-8-10v-6z M-3 0 0 3 4 -3"];
  const radius=126,X=220,Y=174;
  const events=candidate.events;
  return <div className="mi-orbit-wrap">
  <svg className={"mi-orbit-svg "+(playing?"mi-orbit-running":"")} viewBox="0 0 440 350" aria-label="Recorded agent orchestration, select a specialist" role="group">
  <defs>
- <radialGradient id="miSphere" cx="30%" cy="23%"><stop stopColor="#527caa"/><stop offset=".48" stopColor="#183e5c"/><stop offset=".8" stopColor="#10223a"/><stop offset="1" stopColor="#080f1c"/></radialGradient>
+ <radialGradient id="miSphere" cx="30%" cy="23%"><stop stopColor={immersive?"#7778dc":"#527caa"}/><stop offset=".48" stopColor={immersive?"#223e80":"#183e5c"}/><stop offset=".8" stopColor="#10223a"/><stop offset="1" stopColor="#080f1c"/></radialGradient>
  <radialGradient id="miHalo"><stop stopColor="#287eac" stopOpacity=".15"/><stop offset="1" stopColor="#20314d" stopOpacity="0"/></radialGradient>
  <radialGradient id="miNode" cx="30%" cy="25%"><stop stopColor="#2d4b69"/><stop offset=".86" stopColor="#0b1725"/></radialGradient>
  <linearGradient id="miRing"><stop stopColor="#5be3f4"/><stop offset=".5" stopColor="#53618d" stopOpacity=".35"/><stop offset="1" stopColor="#aa93fb"/></linearGradient>
@@ -55,8 +45,8 @@ function Orbit({candidate,active,setActive,playing,index}){
     <circle className={sel?"mi-node-focus":""} cx={x} cy={y} r="32" stroke={col} strokeWidth={sel?2.4:1.2} fill="url(#miNode)"/>
     <circle cx={x} cy={y} r="24" fill="none" stroke={col} strokeOpacity=".25"/>
     <g className="mi-node-label" style={{transformOrigin:`${x}px ${y}px`}}>
-     <text x={x} y={y-1} textAnchor="middle" fill={col} fontSize="11" fontWeight="700">{stage}</text>
-     <text x={x} y={y+11} textAnchor="middle" fill="#b8c9db" fontSize="7.5">{isRisk?"ABSTAIN":i===4?"RULES":"EVIDENCE"}</text>
+     {immersive&&<path d={icons[i]} transform={`translate(${x} ${y-11}) scale(.85)`} stroke={col} strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round"/>}<text x={x} y={y+(immersive?9:-1)} textAnchor="middle" fill={col} fontSize="11" fontWeight="700">{stage}</text>
+     <text x={x} y={y+(immersive?20:11)} textAnchor="middle" fill="#b8c9db" fontSize="7.5">{isRisk?"ABSTAIN":i===4?"RULES":"EVIDENCE"}</text>
     </g>
    </g>
   </g>
@@ -66,9 +56,9 @@ function Orbit({candidate,active,setActive,playing,index}){
  <circle cx={X} cy={Y} r="63" fill="url(#miSphere)" stroke="url(#miRing)" strokeWidth="1.6"/>
  <ellipse cx={X} cy={Y} rx="50" ry="24" fill="none" stroke="#6692c2" strokeOpacity=".42"/>
  <ellipse cx={X} cy={Y} rx="19" ry="50" fill="none" stroke="#6692c2" strokeOpacity=".32" transform="rotate(30 220 174)"/>
- <text x={X} y={Y-8} textAnchor="middle" fill="#e2f7ff" fontSize="14" fontWeight="800">ORCHESTRATOR</text>
- <text x={X} y={Y+10} textAnchor="middle" fill="#84d9e6" fontSize="9" letterSpacing="1">REPLAY {index+1}</text>
- <text x={X} y={Y+25} textAnchor="middle" fill="#aebed4" fontSize="9">{events.length} evidence events</text>
+ {immersive&&<g stroke="#91e8ff" strokeWidth="1.7" fill="#122747"><path d={`M${X} ${Y-28} l-13 13 m13-13 13 13 m-13 0 v9`} fill="none"/><circle cx={X} cy={Y-28} r="5"/><circle cx={X-13} cy={Y-15} r="4"/><circle cx={X+13} cy={Y-15} r="4"/></g>}<text x={X} y={Y+(immersive?8:-8)} textAnchor="middle" fill="#e2f7ff" fontSize="14" fontWeight="800">ORCHESTRATOR</text>
+ <text x={X} y={Y+(immersive?23:10)} textAnchor="middle" fill="#84d9e6" fontSize="9" letterSpacing="1">REPLAY {index+1}</text>
+ <text x={X} y={Y+(immersive?35:25)} textAnchor="middle" fill="#aebed4" fontSize="9">{events.length} evidence events</text>
  </svg>
  <div className="mi-orbit-caption"><span className="mi-dot"/> {playing?"Replaying recorded events":"Replay paused"} · no live agent calls</div>
  <div className="mi-stage-buttons">{events.map((e,i)=><button key={e.id} className={active===i?"mi-selected":""} aria-pressed={active===i} onClick={()=>setActive(i)}>{e.stage}</button>)}</div>

@@ -1,0 +1,7 @@
+# Command dashboard verification — 24 December 2026
+- 52/52 existing backend unit tests passed, no backend or provider changes.
+- 6/6 Node metric/voice-intent tests passed, including independent wallet reconciliation, prefix-only state, two open sleeves, entry and estimated open P&L, actual financial figures, missing evidence, refusal of trade commands.
+- Next.js static production export: all 12 workspace routes built. HTTP checks pass, including all direct routes, 11 root-referenced assets and backend-generated fixture matching.
+- Desktop (1440x1000) and mobile (390x844) browser interaction: dashboard metrics, scope switch, single and parallel step controls, selected market agent evidence, keyboard-safe navigation and no horizontal document overflow. Voice tested with mock Web Speech events: no capture before activation, start/stop, final transcript, current replay state at recognition completion, speech output callback, denied/unsupported input, typed fallback and refusal. No actual microphone or sound device used; hardware/browser speech service support must be verified by the owner.
+- Market workspace regression and legacy paper tests passed on both widths; replay state, path routing, chart prefix, orbital motion, deep links, old risk and fill behavior preserved.
+- All market data shown is synthetic and distinct from the paper contract fixtures. No live Indian feed, live LLM or broker orders. Open-source Pipecat/LiveKit research is a future private-worker integration; not installed or running on public Vercel.

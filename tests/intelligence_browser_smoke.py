@@ -73,12 +73,13 @@ with sync_playwright() as p:
         page.screenshot(path=str(SCREEN/f"market-flow-{width}.png"),full_page=True)
         navigate("Jarvis agents","Jarvis orchestration","intelligence/agents")
         page.screenshot(path=str(SCREEN/f"jarvis-{width}.png"),full_page=True)
-        navigate("Paper overview","Paper overview","")
+        navigate("Dashboard","Dashboard","")
         page.get_by_role("heading",name="DEMO-TREND").wait_for()
-        assert page.locator(".positionpanel").count()==1
+        assert page.locator(".dash-positions").count()==1
         assert not page.locator(".parallelboard").count()
         assert not page.locator(".researchlab").count()
         assert not page.locator(".commanddeck").count()
+        assert page.locator(".dash-orbit").count()==1
         page.get_by_label("Replay position").fill("15")
         navigate("Performance","Performance","paper/performance")
         assert page.get_by_label("Replay position").input_value()=="15"
@@ -98,7 +99,7 @@ with sync_playwright() as p:
         assert page.locator(".commanddeck").count()==1
         navigate("Methodology","Methodology","paper/methodology")
         assert page.locator(".method").count()==1
-        navigate("Paper overview","Paper overview","")
+        navigate("Dashboard","Dashboard","")
         assert page.get_by_label("Replay position").input_value()=="15"
         page.screenshot(path=str(SCREEN/f"paper-overview-{width}.png"),full_page=True)
         assert not errors,errors
